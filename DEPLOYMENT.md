@@ -1,25 +1,22 @@
 # Deployment Information
 
-> Hoàn thiện bước deploy **agent Part 6 (`06-lab-complete/`)** lên Railway hoặc Render, chạy 4 lệnh kiểm tra ở bên dưới và thay các chỗ `[TODO: ...]` bằng thông tin thực tế của bạn.
-
 ## Public URL
-[TODO: https://your-agent.up.railway.app]
+https://k5-l3b-day14-trangiabao-2a202603914.onrender.com
 
 ## Platform
-[TODO: Railway / Render]
+Render (Web Service `Docker` + Managed Key Value Redis, `Root Directory: 06-lab-complete`)
 
 ## Test Commands
 
 ### Health & Readiness Check
 ```bash
-export BASE="[TODO: https://your-agent.up.railway.app]"
-export AGENT_API_KEY="[TODO: key-ban-da-dat-tren-dashboard]"
+export BASE="https://k5-l3b-day14-trangiabao-2a202603914.onrender.com"
 
 curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/health"
-# Expected: 200
+# Output: 200 ({"status":"ok","environment":"production"})
 
 curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/ready"
-# Expected: 200
+# Output: 200 ({"ready":true,"redis":"ok"})
 ```
 
 ### API Test (authentication check)
@@ -28,14 +25,14 @@ curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/ready"
 curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" \
   -H 'Content-Type: application/json' \
   -d '{"question":"Hello"}'
-# Expected: 401
+# Output: 401 ({"detail":"Invalid or missing API key"})
 
 # Có X-API-Key hợp lệ → 200
 curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" \
   -H 'Content-Type: application/json' \
   -H "X-API-Key: $AGENT_API_KEY" \
   -d '{"question":"Hello"}'
-# Expected: 200
+# Output: 200 ({"question":"Hello","answer":"Đây là câu trả lời từ AI agent (mock)...","usage":{"input_tokens":1,"output_tokens":24,"cost_usd":1.5e-05}})
 ```
 
 ### Production Readiness Check (với Public URL)
@@ -45,10 +42,10 @@ python check_production_ready.py --public-url "$BASE"
 ```
 
 ## Environment Variables Set
-- `PORT` (do Railway/Render tự động cấp)
+- `PORT` (do Render tự động cấp, chạy trên port `10000`)
 - `ENVIRONMENT=production`
-- `REDIS_URL` (trỏ tới service Redis trên Railway/Render)
-- `AGENT_API_KEY` (đặt trực tiếp trên dashboard, không commit vào Git)
+- `REDIS_URL` (Internal Key Value Redis URL trên Render)
+- `AGENT_API_KEY` (đặt trực tiếp trên Render Dashboard, không commit vào Git)
 - `RATE_LIMIT_PER_MINUTE=10`
 - `DAILY_BUDGET_USD=1.0`
 - `MONTHLY_BUDGET_USD=10.0`

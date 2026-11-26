@@ -102,8 +102,10 @@ Content-Type: application/json
 ## Part 3: Cloud Deployment
 
 ### Exercise 3.1 & 3.2: Deploy Agent Part 6 (`06-lab-complete/`)
-- **Nền tảng chính (dự kiến Railway / Render):** `[TODO: cập nhật Public URL sau khi bạn chạy railway up hoặc tạo Render Blueprint — xem chi tiết lệnh trong DEPLOYMENT.md]`
-- **Screenshots:** `screenshots/dashboard.png`, `screenshots/running.png`, `screenshots/test.png` *(chụp sau khi deploy lên cloud)*.
+- **Nền tảng chính:** Render (Docker Web Service + Render Key Value Redis)
+- **Public URL:** `https://k5-l3b-day14-trangiabao-2a202603914.onrender.com`
+- **Kiểm tra thực tế:** `GET /health` → `200`, `GET /ready` → `200` (`{"ready":true,"redis":"ok"}`), `POST /ask` không có `X-API-Key` → `401`, `POST /ask` có `X-API-Key` hợp lệ → `200` (`cost_usd: 1.5e-05`).
+- **Screenshots:** `screenshots/dashboard.png`, `screenshots/running.png`, `screenshots/test.png`.
 
 ### So sánh `railway.toml` vs `render.yaml`
 | Tiêu chí | `railway.toml` | `render.yaml` |
