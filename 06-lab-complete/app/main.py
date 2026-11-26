@@ -8,7 +8,7 @@ import time
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.auth import verify_api_key
@@ -16,6 +16,7 @@ from app.config import settings
 from app.cost_guard import check_budget, record_cost
 from app.rate_limiter import check_rate_limit
 from app.redis_client import close_redis, redis_healthy
+from app.ui import DEMO_UI_HTML
 from utils.mock_llm import ask as llm_ask
 
 
@@ -86,6 +87,12 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
     user_id: Optional[str] = Field(default=None, max_length=128)
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def index() -> str:
+    """Interactive Demo Web UI."""
+    return DEMO_UI_HTML
 
 
 @app.get("/health")
